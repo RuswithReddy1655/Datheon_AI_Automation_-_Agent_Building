@@ -43,16 +43,13 @@ The projects use n8n workflows, AI models and third-party integrations to automa
 
 ## Repository Structure
 
-```text
-AI_Automation_Submission/
+├── README.md
 ├── Task-1-Lead-Qualification/
 │   └── workflow.json
 ├── Task-2-Customer-Support/
 │   └── workflow.json
 └── Task-3-Invoice-Scanner/
     └── workflow.json
-```
-
 ## Project Status
 
 Three internship tasks have been completed and their outputs verified.

@@ -1,0 +1,535 @@
+{
+  "name": "AI Invoice Scanner & Accounting Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "9e9369cc-9572-4ab7-898b-34e6fd8b7334",
+        "options": {
+          "binaryPropertyName": "={{ Object.keys($binary ?? {})[0] }}"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        96
+      ],
+      "id": "5b1a648f-e99e-4bbb-9e41-5c97aa46bd81",
+      "name": "Webhook",
+      "webhookId": "9e9369cc-9572-4ab7-898b-34e6fd8b7334"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1iR04ZXOYYk14QbHjtEKZ9FRsDwBuC-lzW7OPAHfqwxk",
+          "mode": "list",
+          "cachedResultName": "AI_Invoice_Management",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iR04ZXOYYk14QbHjtEKZ9FRsDwBuC-lzW7OPAHfqwxk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Invoices",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iR04ZXOYYk14QbHjtEKZ9FRsDwBuC-lzW7OPAHfqwxk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Invoice ID": "={{$json[\"Invoice ID\"]}}",
+            "Vendor Name": "={{$json[\"Vendor Name\"]}}",
+            "Invoice Number": "={{$json[\"Invoice Number\"]}}",
+            "Invoice Date": "={{$json[\"Invoice Date\"]}}",
+            "Item Description": "={{$json[\"Item Description\"]}}",
+            "Unit Price": "={{$json[\"Unit Price\"]}}",
+            "Tax": "={{$json[\"Tax\"]}}",
+            "Total Amount": "={{$json[\"Total Amount\"]}}",
+            "Currency": "={{$json[\"Currency\"]}}",
+            "Processing Status": "={{$json[\"Processing Status\"]}}",
+            "Upload Date": "={{ DateTime.fromISO($(\"Webhook\").first().json.body.uploadedAt).setZone(\"Asia/Kolkata\").toFormat(\"dd-MM-yyyy\") }}",
+            "Upload Time": "={{ DateTime.fromISO($(\"Webhook\").first().json.body.uploadedAt).setZone(\"Asia/Kolkata\").toFormat(\"hh:mm:ss a\") }}",
+            "Quantity": "={{$json[\"Quantity\"]}}",
+            "Line Total after Unit Price": "={{$json[\"Line Total\"]}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Invoice ID",
+              "displayName": "Invoice ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Vendor Name",
+              "displayName": "Vendor Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Invoice Number",
+              "displayName": "Invoice Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Invoice Date",
+              "displayName": "Invoice Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Item Description",
+              "displayName": "Item Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Unit Price",
+              "displayName": "Unit Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tax",
+              "displayName": "Tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total Amount",
+              "displayName": "Total Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Currency",
+              "displayName": "Currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Processing Status",
+              "displayName": "Processing Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Upload Date",
+              "displayName": "Upload Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Upload Time",
+              "displayName": "Upload Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Line Total after Unit Price",
+              "displayName": "Line Total after Unit Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        192
+      ],
+      "id": "551e031d-b967-4f92-83ba-cc525c68019f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0dItUKqcRLvD5Kj2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.8-flash",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.8 Flash"
+        },
+        "text": "Analyze the uploaded invoice PDF and accurately extract all invoice-level information and every individual line item.\n\nReturn ONLY valid JSON. Do not include Markdown, explanations, or code fences.\n\nUse this exact JSON structure:\n\n{\n  \"vendor_name\": \"\",\n  \"invoice_number\": \"\",\n  \"invoice_date\": \"\",\n  \"subtotal\": null,\n  \"tax\": null,\n  \"total_amount\": null,\n  \"currency\": \"\",\n  \"processing_status\": \"Completed\",\n  \"line_items\": [\n    {\n      \"item_description\": \"\",\n      \"quantity\": null,\n      \"unit_price\": null,\n      \"line_total\": null\n    }\n  ]\n}\n\nEXTRACTION RULES:\n\n1. Extract the vendor name, invoice number, and invoice date.\n2. Extract every line item separately.\n3. Never combine multiple item descriptions into one field.\n4. For each line item, extract:\n   - item_description\n   - quantity\n   - unit_price\n   - line_total\n5. Extract invoice-level subtotal, total tax, and grand total separately.\n6. Preserve the original currency and use its three-letter currency code where identifiable.\n7. Use numeric JSON values for quantities and monetary amounts, without currency symbols or thousands separators.\n8. Do not calculate or invent missing values. Use null for unavailable numeric values and an empty string for unavailable text values.\n9. Verify that line-item totals reconcile with the subtotal where the invoice provides sufficient information.\n10. Verify that subtotal plus tax and other stated charges reconcile with the grand total. Do not silently alter document values.\n11. If multiple tax components exist, include their combined amount in the tax field.\n12. If no line items are found, return an empty array.\n13. Set processing_status to \"Completed\" only when extraction succeeds. Do not mark unreadable or failed documents as completed.\n\nIMPORTANT:\n- The website-generated invoice ID (INV-...) is managed by the backend. Do not generate or invent it.\n- The supplier's invoice number is not the website invoice ID.\n- Return one object per line item inside line_items.\n- Return only valid JSON.",
+        "inputType": "binary",
+        "binaryPropertyName": "={{ Object.keys($binary)[0] }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        96
+      ],
+      "id": "674cede4-b25d-4de9-90b8-851ecebd404c",
+      "name": "Analyze document",
+      "retryOnFail": true,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ccB3jMDqatJdwel6",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1iR04ZXOYYk14QbHjtEKZ9FRsDwBuC-lzW7OPAHfqwxk",
+          "mode": "list",
+          "cachedResultName": "AI_Invoice_Management",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iR04ZXOYYk14QbHjtEKZ9FRsDwBuC-lzW7OPAHfqwxk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Invoices",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1iR04ZXOYYk14QbHjtEKZ9FRsDwBuC-lzW7OPAHfqwxk/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Invoice Number",
+              "lookupValue": "={{$json[\"Invoice Number\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        96
+      ],
+      "id": "455c424a-a73e-4384-9b3e-84c4a596ec6d",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0dItUKqcRLvD5Kj2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "44c99bc1-8298-4eb3-8c8e-eb56a6ee4ed6",
+              "leftValue": "={{ $json.row_number !== undefined }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1120,
+        96
+      ],
+      "id": "1ee04c48-5970-40e5-981a-da33e963d20f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"http://host.docker.internal:5001/api/invoices/\" + $json.invoiceId + \"/callback\" }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "=\n{{ JSON.stringify({\n  vendorName: $json.vendorName,\n  invoiceNumber: $json.invoiceNumber,\n  invoiceDate: $json.invoiceDate,\n  subtotal: $json.subtotal,\n  tax: $json.tax,\n  totalAmount: $json.totalAmount,\n  currency: $json.currency,\n  processingStatus: $json.processingStatus,\n  lineItems: $json.lineItems\n}) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2016,
+        192
+      ],
+      "id": "6811c4de-ce44-4d97-8db9-54229e9ab483",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst source = $(\"Code in JavaScript1\").all();\n\nif (!source.length) {\n  throw new Error(\"No invoice line items found.\");\n}\n\nconst first = source[0].json;\n\nconst lineItems = source.map(item => ({\n  itemDescription: item.json[\"Item Description\"],\n  quantity: Number(item.json[\"Quantity\"]),\n  unitPrice: Number(item.json[\"Unit Price\"]),\n  lineTotal: Number(item.json[\"Line Total\"])\n}));\n\nconst subtotal = lineItems.reduce(\n  (sum, item) => sum + item.lineTotal,\n  0\n);\n\nreturn [{\n  json: {\n    invoiceId: first.invoiceId,\n    vendorName: first[\"Vendor Name\"],\n    invoiceNumber: first[\"Invoice Number\"],\n    invoiceDate: first[\"Invoice Date\"],\n    subtotal,\n    tax: Number(first[\"Tax\"]),\n    totalAmount: Number(first[\"Total Amount\"]),\n    currency: first[\"Currency\"],\n    processingStatus: \"Completed\",\n    lineItems\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        192
+      ],
+      "id": "506d8a70-af99-4e17-92e2-ad4bf9bb8104",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nreturn items.map(item => {\n  const binary = item.binary ?? {};\n\n  if (Object.keys(binary).length === 0) {\n    throw new Error(\"No PDF file received.\");\n  }\n\n  const sourceKey = Object.keys(binary)[0];\n\n  item.binary = {\n    ...binary,\n    data: binary[sourceKey]\n  };\n\n  item.json = {\n    ...item.json,\n    invoiceId: item.json.body?.invoiceId ?? item.json.invoiceId,\n    fileName: item.json.body?.fileName ?? item.json.fileName,\n    source: item.json.body?.source ?? item.json.source,\n    uploadedAt: item.json.body?.uploadedAt ?? item.json.uploadedAt\n  };\n\n  return item;\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        96
+      ],
+      "id": "a0dea06a-22ba-4693-ac60-d8c914bec4aa",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\nconst results = [];\n\nconst invoiceId = $(\"Webhook\").first().json.body.invoiceId;\n\nfor (const item of items) {\n  let text = item.json.content.parts[0].text;\n\n  text = text\n    .replace(/^```json\\s*/i, \"\")\n    .replace(/\\s*```$/, \"\")\n    .trim();\n\n  const invoice = JSON.parse(text);\n\n  for (const line of invoice.line_items ?? []) {\n    results.push({\n      json: {\n        invoiceId,\n        \"Invoice ID\": invoiceId,\n        \"Vendor Name\": invoice.vendor_name ?? \"\",\n        \"Invoice Number\": invoice.invoice_number ?? \"\",\n        \"Invoice Date\": invoice.invoice_date ?? \"\",\n        \"Item Description\": line.item_description ?? \"\",\n        \"Quantity\": line.quantity ?? \"\",\n        \"Unit Price\": line.unit_price ?? \"\",\n        \"Line Total\": line.line_total ?? \"\",\n        \"Tax\": invoice.tax ?? \"\",\n        \"Total Amount\": invoice.total_amount ?? \"\",\n        \"Currency\": invoice.currency ?? \"\",\n        \"Processing Status\": invoice.processing_status ?? \"Processed\"\n      }\n    });\n  }\n}\n\nif (results.length === 0) {\n  throw new Error(\"No invoice line items were extracted.\");\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        96
+      ],
+      "id": "f692fd6b-c24c-45e4-a23f-6d01330746ae",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $(\"Code in JavaScript1\").all();\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        192
+      ],
+      "id": "8f32c635-6e76-494b-a845-b6d39943cc04",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst first = $input.first().json;\nconst webhook = $(\"Webhook\").first().json.body;\n\nreturn [{\n  json: {\n    invoiceId: webhook.invoiceId,\n    invoiceNumber: first[\"Invoice Number\"] || first.invoiceNumber || \"\",\n    processingStatus: \"Duplicate\",\n    message: \"This invoice has already been submitted.\"\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "51ceae86-2258-4d10-b26e-1fff299b6856",
+      "name": "Code in JavaScript4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze document": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Analyze document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "9cf06a50-2224-4b4b-a7ce-5b1f30af8699",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0e1d83e8e9391bfebf15fce102c3574986c2a0cd79672e341ffd2ec873d013f3"
+  },
+  "nodeGroups": [],
+  "id": "4YE6NhILYtAgFbzq",
+  "tags": []
+}

@@ -1,0 +1,486 @@
+{
+  "name": "AI Customer Support & Email Triage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "support-ticket",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d7100650-bcde-4364-a1d4-3ec993350c95",
+      "name": "Webhook",
+      "webhookId": "2b4beada-f3e0-4539-854c-fadba6d073b9"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert AI customer support ticket analyst.\n\nAnalyze the incoming customer support request.\n\nCUSTOMER NAME:\n{{ $json.body.customer_name }}\n\nCUSTOMER EMAIL:\n{{ $json.body.email }}\n\nSUBJECT:\n{{ $json.body.subject }}\n\nCUSTOMER MESSAGE:\n{{ $json.body.message }}\n\nPerform these tasks:\n\n1. Classify the ticket into exactly one category:\nTechnical, Billing, Account, General.\n\n2. Assign exactly one priority:\nUrgent, High, Medium, Low.\n\n3. Analyze customer sentiment:\nPositive, Neutral, Negative.\n\n4. Generate a concise AI summary of the customer's issue.\n\n5. Write a professional, empathetic suggested reply that addresses the customer's concern. Do not claim that an issue has been fixed unless the message confirms it.\n\n6. Set ticket status to Open, except when the issue clearly requires immediate escalation, in which case use Escalated.\n\nReturn ONLY valid JSON with these exact keys:\n\n{\n  \"category\": \"Technical\",\n  \"priority\": \"High\",\n  \"sentiment\": \"Negative\",\n  \"status\": \"Open\",\n  \"ai_summary\": \"Concise summary of the issue\",\n  \"suggested_reply\": \"Professional customer response\"\n}\n\nDo not include Markdown code fences or additional text."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3f2a532e-4e02-494c-9d88-572c02bc8f94",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "k9wpW9TOy2lkKDPG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nreturn items.map(item => {\n  const raw =\n    item.json.content?.parts?.[0]?.text ??\n    item.json.text ??\n    item.json.output ??\n    '';\n\n  const cleaned = String(raw)\n    .replace(/```json/gi, '')\n    .replace(/```/g, '')\n    .trim();\n\n  const ai = JSON.parse(cleaned);\n\n  const allowedCategories = [\n    'Technical', 'Billing', 'Account', 'General'\n  ];\n\n  const allowedPriorities = [\n    'Urgent', 'High', 'Medium', 'Low'\n  ];\n\n  const allowedSentiments = [\n    'Positive', 'Neutral', 'Negative'\n  ];\n\n  const allowedStatuses = [\n    'Open', 'In Progress', 'Resolved', 'Escalated'\n  ];\n\n  if (!allowedCategories.includes(ai.category) ||\n      !allowedPriorities.includes(ai.priority) ||\n      !allowedSentiments.includes(ai.sentiment) ||\n      !allowedStatuses.includes(ai.status)) {\n    throw new Error('Gemini returned an invalid ticket classification.');\n  }\n\n  return {\n    json: {\n      ...item.json,\n      category: ai.category,\n      priority: ai.priority,\n      sentiment: ai.sentiment,\n      status: ai.status,\n      ai_summary: ai.ai_summary,\n      suggested_reply: ai.suggested_reply\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "df9dbdc2-01fe-45e8-aef5-742786f4a093",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appIt25HmSLenpTjU",
+          "mode": "list",
+          "cachedResultName": "AI_Lead_Management",
+          "cachedResultUrl": "https://airtable.com/appIt25HmSLenpTjU"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblA9VhOrLsNmGaEc",
+          "mode": "list",
+          "cachedResultName": "Support_Tickets",
+          "cachedResultUrl": "https://airtable.com/appIt25HmSLenpTjU/tblA9VhOrLsNmGaEc"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket ID": "={{ 'TKT-' + $now.toFormat('yyyyMMdd-HHmmss') }}",
+            "Customer Name": "={{ $('Webhook').item.json.body.customer_name }}",
+            "Email": "={{ $('Webhook').item.json.body.email }}",
+            "Subject": "={{ $('Webhook').item.json.body.subject }}",
+            "Message": "={{ $('Webhook').item.json.body.message }}",
+            "AI Summary": "={{ $json.ai_summary }}",
+            "Suggested Reply": "={{ $json.suggested_reply }}",
+            "Category": "={{ $json.category }}",
+            "Priority": "={{ $json.priority }}",
+            "Sentiment": "={{ $json.sentiment }}",
+            "Status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Ticket ID",
+              "displayName": "Ticket ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Technical",
+                  "value": "Technical"
+                },
+                {
+                  "name": "Billing",
+                  "value": "Billing"
+                },
+                {
+                  "name": "Account",
+                  "value": "Account"
+                },
+                {
+                  "name": "General",
+                  "value": "General"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Urgent",
+                  "value": "Urgent"
+                },
+                {
+                  "name": "High",
+                  "value": "High"
+                },
+                {
+                  "name": "Medium",
+                  "value": "Medium"
+                },
+                {
+                  "name": "Low",
+                  "value": "Low"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Positive",
+                  "value": "Positive"
+                },
+                {
+                  "name": "Neutral",
+                  "value": "Neutral"
+                },
+                {
+                  "name": "Negative",
+                  "value": "Negative"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Open",
+                  "value": "Open"
+                },
+                {
+                  "name": "In Progress",
+                  "value": "In Progress"
+                },
+                {
+                  "name": "Resolved",
+                  "value": "Resolved"
+                },
+                {
+                  "name": "Escalated",
+                  "value": "Escalated"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Summary",
+              "displayName": "AI Summary",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Suggested Reply",
+              "displayName": "Suggested Reply",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "45c7a4a9-a9f6-4bde-b90b-d851ea50ff7e",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "zXQ8VEotiM5uFBns",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a1a045e0-0589-4759-973b-e269b2c945e2",
+              "leftValue": "={{ $json.fields.Priority }}",
+              "rightValue": "Urgent",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "7796671b-9b1c-43cb-b6cc-d86508359bd8",
+              "leftValue": "={{ $json.fields.Priority }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "9a0b2864-56e1-42ad-bf3f-74f3b5789e5e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CQ99Z3T8R",
+          "mode": "id"
+        },
+        "text": "={{ `🚨 HIGH PRIORITY SUPPORT TICKET\n\nTicket ID: ${$json.fields[\"Ticket ID\"]}\nCustomer: ${$json.fields[\"Customer Name\"]}\nEmail: ${$json.fields.Email}\nSubject: ${$json.fields.Subject}\n\nPriority: ${$json.fields.Priority}\nCategory: ${$json.fields.Category}\nSentiment: ${$json.fields.Sentiment}\n\nCustomer Message:\n${$json.fields.Message}\n\nAI Summary:\n${$json.fields[\"AI Summary\"]}\n\nSuggested Reply:\n${$json.fields[\"Suggested Reply\"]}\n\nPlease review this ticket immediately.` }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1248,
+        -96
+      ],
+      "id": "6bf1b007-e9e0-4dc8-8b13-ec4df3e8ca78",
+      "name": "Send a message",
+      "webhookId": "13519f21-daa1-4d57-a980-bd05eafa81af",
+      "credentials": {
+        "slackApi": {
+          "id": "qL4BqjIWARqhzAsz",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CQH4P3PU6",
+          "mode": "id"
+        },
+        "text": "={{ `📩 NEW SUPPORT TICKET  Ticket ID: ${$json.fields[\"Ticket ID\"]} Customer: ${$json.fields[\"Customer Name\"]} Email: ${$json.fields.Email} Subject: ${$json.fields.Subject}  Priority: ${$json.fields.Priority} Category: ${$json.fields.Category} Sentiment: ${$json.fields.Sentiment}  Customer Message: ${$json.fields.Message}  AI Summary: ${$json.fields[\"AI Summary\"]}  Suggested Reply: ${$json.fields[\"Suggested Reply\"]}  Status: ${$json.fields.Status}  🤖 Automatically generated by AI Customer Support System.` }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1248,
+        96
+      ],
+      "id": "02f604a5-3cbd-468b-8f3f-5a8bd0ed84ac",
+      "name": "Send a message1",
+      "webhookId": "b222618f-641d-400a-9b8e-d644c7ff89b0",
+      "credentials": {
+        "slackApi": {
+          "id": "qL4BqjIWARqhzAsz",
+          "name": "Slack account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "79dfa2aa-fdf8-4a8e-a21a-b33f58bdbda0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0e1d83e8e9391bfebf15fce102c3574986c2a0cd79672e341ffd2ec873d013f3"
+  },
+  "nodeGroups": [],
+  "id": "skl2JK0htNcAFhcc",
+  "tags": []
+}

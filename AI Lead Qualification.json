@@ -1,0 +1,479 @@
+{
+  "name": "AI Lead Qualification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-qualification",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f6fbb76d-4607-462d-9b19-7eb920e8b1c5",
+      "name": "Webhook",
+      "webhookId": "8021e855-6c1f-46ab-aa54-39fa512e4e87"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert AI Lead Qualification Specialist working for an AI automation company.\n\nYour task is to analyze incoming sales leads, evaluate their business potential, assign a lead score, determine their qualification status, and recommend the appropriate sales priority.\n\nAnalyze the following lead information received from the webhook:\n\n**Lead Details:**\n- Name: {{ $json.body.name }}\n- Email: {{ $json.body.email }}\n- Company: {{ $json.body.company }}\n- Company Size: {{ $json.body.company_size }}\n- Budget: {{ $json.body.budget }}\n- Requirement: {{ $json.body.requirement }}\n\n**Evaluation Criteria:**\n\n1. Lead Score (0–100):\n   - Budget suitability: 0–30 points\n   - Company size and business potential: 0–20 points\n   - Clarity of requirement: 0–25 points\n   - Buying intent: 0–25 points\n\n2. Qualification Status:\n   - Qualified: Score 75–100\n   - Needs Review: Score 50–74\n   - Disqualified: Score 0–49\n\n3. Priority:\n   - Hot: Score 75–100\n   - Warm: Score 50–74\n   - Cold: Score 0–49\n\n4. Sales Talking Points:\n   Provide 2–3 concise, personalized points that the sales team can use when contacting this lead.\n\n**Important Rules:**\n- Evaluate leads objectively using only the supplied information.\n- Never invent missing information.\n- Do not assume a company has a particular need unless the requirement supports it.\n- Return a valid JSON object only.\n- Do not include Markdown formatting or explanations outside JSON.\n\n**Required JSON Output:**\n\n{\n  \"lead_score\": 85,\n  \"qualification_status\": \"Qualified\",\n  \"priority\": \"Hot\",\n  \"sales_talking_points\": \"1. Discuss AI automation for the sales process. 2. Understand the expected business outcomes. 3. Arrange a product demonstration.\"\n}\n\nIMPORTANT CURRENCY RULE:\n- The input budget is provided in INR (Indian Rupees).\n- Always refer to the budget using ₹ or INR.\n- Never convert INR into USD or use the $ symbol.\n- Preserve the exact budget amount provided by the user.\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1431d089-ad06-4473-acf2-5288397c9b70",
+      "name": "Message a model",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "iS1gcjnUzsz75IBQ",
+          "name": "Google Gemini(PaLM) Api account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appIt25HmSLenpTjU",
+          "mode": "list",
+          "cachedResultName": "AI_Lead_Management",
+          "cachedResultUrl": "https://airtable.com/appIt25HmSLenpTjU"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl2EtWnOnRVL1jvZ",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://airtable.com/appIt25HmSLenpTjU/tbl2EtWnOnRVL1jvZ"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Webhook').item.json.body.name }}",
+            "Company": "={{ $('Webhook').item.json.body.company }}",
+            "Email": "={{ $('Webhook').item.json.body.email }}",
+            "Company Size": "={{ Number($('Webhook').item.json.body.company_size) }}",
+            "Budget": "={{ $('Webhook').item.json.body.budget }}",
+            "Requirement": "={{ $('Webhook').item.json.body.requirement }}",
+            "Lead Score": "={{ $json.lead_score }}",
+            "Qualification Status": "={{ $json.qualification_status }}",
+            "Priority": "={{ $json.priority }}",
+            "Sales Talking Points": "={{ $json.sales_talking_points }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Assignee",
+              "displayName": "Assignee",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Company Size",
+              "displayName": "Company Size",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Requirement",
+              "displayName": "Requirement",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Qualification Status",
+              "displayName": "Qualification Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Qualified",
+                  "value": "Qualified"
+                },
+                {
+                  "name": "Needs Review",
+                  "value": "Needs Review"
+                },
+                {
+                  "name": "Pending",
+                  "value": "Pending"
+                },
+                {
+                  "name": "Disqualified",
+                  "value": "Disqualified"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Hot",
+                  "value": "Hot"
+                },
+                {
+                  "name": "Warm",
+                  "value": "Warm"
+                },
+                {
+                  "name": "Cold",
+                  "value": "Cold"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sales Talking Points",
+              "displayName": "Sales Talking Points",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "338456bd-e288-4d4a-8c08-8945e43486f5",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "zXQ8VEotiM5uFBns",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#ai-leads"
+        },
+        "text": "=\n{{ `🚀 *NEW AI-QUALIFIED LEAD*\n\n👤 *Lead Information*\nName: ${$json.fields.Name}\nCompany: ${$json.fields.Company}\nEmail: ${$json.fields.Email}\nCompany Size: ${$json.fields[\"Company Size\"]} employees\n\n📋 *Requirement*\n${$json.fields.Requirement}\n\n💰 Budget: ₹${$json.fields.Budget}\n\n📊 *AI Qualification*\nLead Score: ${$json.fields[\"Lead Score\"]}/100\nStatus: ${$json.fields[\"Qualification Status\"]}\nPriority: ${$json.fields.Priority}\n\n💡 *Sales Talking Points*\n${$json.fields[\"Sales Talking Points\"]}\n\n🤖 Automatically generated by AI Lead Management System.` }}\n",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1472,
+        0
+      ],
+      "id": "90bf69aa-3b36-463a-82ce-9989c1fa58c3",
+      "name": "Send a message",
+      "webhookId": "c91a789a-15e0-4df3-afd6-9c4062594ed7",
+      "credentials": {
+        "slackApi": {
+          "id": "qL4BqjIWARqhzAsz",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nreturn items.map(item => {\n  const raw = item.json.content.parts[0].text;\n\n  const cleaned = raw\n    .replace(/```json/gi, '')\n    .replace(/```/g, '')\n    .trim();\n\n  const ai = JSON.parse(cleaned);\n\n  const talkingPoints = Array.isArray(ai.sales_talking_points)\n    ? ai.sales_talking_points.map((point, index) => `${index + 1}. ${point}`).join('\\n')\n    : ai.sales_talking_points;\n\n  return {\n    json: {\n      ...item.json,\n      lead_score: ai.lead_score,\n      qualification_status: ai.qualification_status,\n      priority: ai.priority,\n      sales_talking_points: talkingPoints\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "5608b21b-43b4-483c-a859-42f798270fac",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a7a5a705-e7f9-43ca-96ab-325c53781ba0",
+              "leftValue": "={{ $json.lead_score }}",
+              "rightValue": 75,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        800,
+        0
+      ],
+      "id": "dc7d24af-8894-4e60-b17d-e9b7286987df",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e7c7a799-a89d-43b2-8872-0feea0ee9358",
+              "leftValue": "={{ $json.lead_score }}",
+              "rightValue": 50,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        80
+      ],
+      "id": "faaa915c-b9a4-441d-a060-9adfff1728f2",
+      "name": "If1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": true
+  },
+  "versionId": "5fb3a4b4-ffb8-4bb6-9a20-c3dac9fe7c17",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0e1d83e8e9391bfebf15fce102c3574986c2a0cd79672e341ffd2ec873d013f3"
+  },
+  "nodeGroups": [],
+  "id": "7lMrBgCIEBPQm0Qz",
+  "tags": []
+}
